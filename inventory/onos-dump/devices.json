@@ -1,0 +1,124 @@
+{
+  "devices": [
+    {
+      "id": "of:0000000000000003",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "3",
+      "lastUpdate": "1794484854344",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35790",
+        "datapathDescription": "s3",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    },
+    {
+      "id": "of:0000000000000004",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "4",
+      "lastUpdate": "1794484854347",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35774",
+        "datapathDescription": "s4",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    },
+    {
+      "id": "of:0000000000000001",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "1",
+      "lastUpdate": "1794484854348",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35770",
+        "datapathDescription": "s1",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    },
+    {
+      "id": "of:0000000000000002",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "2",
+      "lastUpdate": "1794484854344",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35808",
+        "datapathDescription": "s2",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    },
+    {
+      "id": "of:0000000000000005",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "5",
+      "lastUpdate": "1794484854348",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35800",
+        "datapathDescription": "s5",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    },
+    {
+      "id": "of:0000000000000006",
+      "type": "SWITCH",
+      "available": true,
+      "role": "MASTER",
+      "mfr": "Nicira, Inc.",
+      "hw": "Open vSwitch",
+      "sw": "2.17.9",
+      "serial": "None",
+      "driver": "ovs",
+      "chassisId": "6",
+      "lastUpdate": "1794484854345",
+      "humanReadableLastUpdate": "connected 44m34s ago",
+      "annotations": {
+        "channelId": "11.0.0.12:35778",
+        "datapathDescription": "s6",
+        "managementAddress": "11.0.0.12",
+        "protocol": "OF_13"
+      }
+    }
+  ]
+}

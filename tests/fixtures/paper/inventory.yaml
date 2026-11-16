@@ -1,0 +1,57 @@
+# Generated from ONOS (tests/fixtures/paper). Topology part: re-generate, don't edit.
+# 'links' is the baseline topology (what the network should look like).
+
+switches: [s1, s2, s3, s4, s5, s6]
+
+device_ids:   # name -> ONOS device id (what ONOS intents must use)
+  s1: "of:0000000000000001"
+  s2: "of:0000000000000002"
+  s3: "of:0000000000000003"
+  s4: "of:0000000000000004"
+  s5: "of:0000000000000005"
+  s6: "of:0000000000000006"
+
+hosts:
+  h1: {ip: 10.0.0.1, mac: "00:00:00:00:00:01", switch: s4, port: 1}
+  h2: {ip: 10.0.0.2, mac: "00:00:00:00:00:02", switch: s4, port: 2}
+  h3: {ip: 10.0.0.3, mac: "00:00:00:00:00:03", switch: s5, port: 1}
+  h4: {ip: 10.0.0.4, mac: "00:00:00:00:00:04", switch: s5, port: 2}
+  h5: {ip: 10.0.0.5, mac: "00:00:00:00:00:05", switch: s6, port: 1}
+  h6: {ip: 10.0.0.6, mac: "00:00:00:00:00:06", switch: s3, port: 1}
+  h7: {ip: 10.0.0.7, mac: "00:00:00:00:00:07", switch: s5, port: 3}
+  h8: {ip: 10.0.0.8, mac: "00:00:00:00:00:08", switch: s6, port: 2}
+  h9: {ip: 10.0.0.9, mac: "00:00:00:00:00:09", switch: s2, port: 1}
+  h10: {ip: 10.0.0.10, mac: "00:00:00:00:00:0a", switch: s1, port: 1}
+
+links:
+  - {a: s1, a_port: 2, b: s2, b_port: 2}
+  - {a: s1, a_port: 3, b: s4, b_port: 3}
+  - {a: s1, a_port: 4, b: s5, b_port: 4}
+  - {a: s2, a_port: 3, b: s6, b_port: 3}
+  - {a: s3, a_port: 2, b: s4, b_port: 4}
+  - {a: s3, a_port: 3, b: s5, b_port: 5}
+  - {a: s3, a_port: 4, b: s6, b_port: 4}
+
+# Roles for topo_paper.py. Paste over the empty sections at the bottom of
+# inventory/inventory.yaml after generating it from ONOS.
+# h6 (attacker) is deliberately in no group/endpoint.
+
+zones:
+  suspect: {switches: [s3], trusted: false}   # the node protected traffic must avoid
+  core:    {switches: [s1, s2], trusted: true}
+
+groups:
+  finance: {hosts: [h1, h2], sensitive: true}
+  users:   {hosts: [h3, h4]}
+  guests:  {hosts: [h7]}
+  mgmt:    {hosts: [h10], sensitive: true}
+
+endpoints:
+  db:         {host: h5, sensitive: true}
+  web-server: {host: h8}
+  firewall:   {host: h9}
+
+services:
+  postgres: {proto: tcp, port: 5432}
+  http:     {proto: tcp, port: 80}
+  https:    {proto: tcp, port: 443}

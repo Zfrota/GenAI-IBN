@@ -1,0 +1,23 @@
+# Roles for topo_paper.py. Paste over the empty sections at the bottom of
+# inventory/inventory.yaml after generating it from ONOS.
+# h6 (attacker) is deliberately in no group/endpoint.
+
+zones:
+  suspect: {switches: [s3], trusted: false}   # the node protected traffic must avoid
+  core:    {switches: [s1, s2], trusted: true}
+
+groups:
+  finance: {hosts: [h1, h2], sensitive: true}
+  users:   {hosts: [h3, h4]}
+  guests:  {hosts: [h7]}
+  mgmt:    {hosts: [h10], sensitive: true}
+
+endpoints:
+  db:         {host: h5, sensitive: true}
+  web-server: {host: h8}
+  firewall:   {host: h9}
+
+services:
+  postgres: {proto: tcp, port: 5432}
+  http:     {proto: tcp, port: 80}
+  https:    {proto: tcp, port: 443}

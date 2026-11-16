@@ -1,0 +1,184 @@
+{
+  "hosts": [
+    {
+      "id": "00:00:00:00:00:07/None",
+      "mac": "00:00:00:00:00:07",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.7"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000005",
+          "port": "3"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:09/None",
+      "mac": "00:00:00:00:00:09",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.9"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000002",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:06/None",
+      "mac": "00:00:00:00:00:06",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.6"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000003",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:0A/None",
+      "mac": "00:00:00:00:00:0A",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.10"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000001",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:05/None",
+      "mac": "00:00:00:00:00:05",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.5"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000006",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:03/None",
+      "mac": "00:00:00:00:00:03",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.3"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000005",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:04/None",
+      "mac": "00:00:00:00:00:04",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.4"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000005",
+          "port": "2"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:01/None",
+      "mac": "00:00:00:00:00:01",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.1"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000004",
+          "port": "1"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:02/None",
+      "mac": "00:00:00:00:00:02",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.2"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000004",
+          "port": "2"
+        }
+      ]
+    },
+    {
+      "id": "00:00:00:00:00:08/None",
+      "mac": "00:00:00:00:00:08",
+      "vlan": "None",
+      "innerVlan": "None",
+      "outerTpid": "0x0000",
+      "configured": false,
+      "suspended": false,
+      "ipAddresses": [
+        "10.0.0.8"
+      ],
+      "locations": [
+        {
+          "elementId": "of:0000000000000006",
+          "port": "2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"type": "HostToHostIntent", "appId": "org.onosproject.cli", "priority": 100,
+ "one": "00:00:00:00:00:01/None", "two": "00:00:00:00:00:05/None"}
