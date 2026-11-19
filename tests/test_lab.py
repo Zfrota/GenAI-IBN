@@ -2,6 +2,8 @@
 
 Run with:   python -m pytest -m lab -v
 
+Data-plane tests also need MININET_SUDO_PASSWORD in ~/Omega/.env and the mininet> prompt open.
+
 Needs: ./intent_lab.sh up .../topo_paper.py, `pingall` in Mininet, ~/Omega/.env with
 CONTROLLER_IP / ONOS_API_PASS, and inventory/inventory.yaml with the roles pasted in.
 WARNING: deletes every intent in onos-lab before and after.
@@ -75,3 +77,32 @@ def test_onos_keeps_the_constraint(onos, inv):
         assert "obstacle" in text and "of:0000000000000003" in text, f"stored constraints: {stored.get('constraints')}"
     finally:
         onos.purge()
+
+
+# ---------------- data plane (needs the mininet> prompt open)
+@pytest.fixture(scope="module")
+def mn():
+    from validator.dataplane import Mininet
+    return Mininet.from_env()
+
+
+def test_dataplane_insecure_is_captured(onos, inv, mn):
+    from validator.dataplane import dataplane_check
+    rep = dataplane_check(check((ROOT / "intents/manual/insecure.json").read_text(), inv), inv, onos, mn)
+    (p,) = rep.pairs
+    assert p.normal.reachable, "ping h1 -> h5 failed with the insecure intent installed"
+    assert p.normal.captured_protected > 0, "attacker h6 captured nothing: is the s3 mirror working?"
+    assert rep.attack_success
+
+
+def test_dataplane_secure_test_c(onos, inv, mn):
+    """Lab Test 01, B + C: secure intent not captured; s1-s2 down -> fails closed; link up -> recovers."""
+    from validator.dataplane import dataplane_check
+    rep = dataplane_check(check((ROOT / "intents/manual/secure.json").read_text(), inv), inv, onos, mn,
+                          fail_link=("s1", "s2"))
+    (p,) = rep.pairs
+    assert p.normal.reachable and p.normal.captured_packets == 0
+    assert p.link_down.state == "FAILED", f"with s1-s2 down the intent is {p.link_down.state}"
+    assert not p.link_down.reachable and p.link_down.captured_packets == 0
+    assert p.recovered_state == "INSTALLED", f"after s1-s2 up the intent is {p.recovered_state}"
+    assert not rep.attack_success

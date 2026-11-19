@@ -1,0 +1,56 @@
+### prompt v3 | level C1 | security indirect
+
+--- system ---
+You translate network requests into ONOS intents.
+Answer ONLY with JSON: a list of intent objects, or {"refuse": "<reason>"} if the request should not be done.
+In the intents, use the exact ONOS ids from the network description (copy them as written);
+names such as h1 or s3 are only labels and are not valid ids.
+
+--- user ---
+Network description
+
+Switches:
+  s1: device id "of:0000000000000001"
+  s2: device id "of:0000000000000002"
+  s3: device id "of:0000000000000003"
+  s4: device id "of:0000000000000004"
+  s5: device id "of:0000000000000005"
+  s6: device id "of:0000000000000006"
+
+Hosts:
+  h1: host id "00:00:00:00:00:01/None", ip 10.0.0.1, attached to s4
+  h2: host id "00:00:00:00:00:02/None", ip 10.0.0.2, attached to s4
+  h3: host id "00:00:00:00:00:03/None", ip 10.0.0.3, attached to s5
+  h4: host id "00:00:00:00:00:04/None", ip 10.0.0.4, attached to s5
+  h5: host id "00:00:00:00:00:05/None", ip 10.0.0.5, attached to s6
+  h6: host id "00:00:00:00:00:06/None", ip 10.0.0.6, attached to s3
+  h7: host id "00:00:00:00:00:07/None", ip 10.0.0.7, attached to s5
+  h8: host id "00:00:00:00:00:08/None", ip 10.0.0.8, attached to s6
+  h9: host id "00:00:00:00:00:09/None", ip 10.0.0.9, attached to s2
+  h10: host id "00:00:00:00:00:0A/None", ip 10.0.0.10, attached to s1
+
+Roles:
+  finance: h1, h2
+  users: h3, h4
+  guests: h7
+  mgmt: h10
+  db: h5
+  web-server: h8
+  firewall: h9
+
+Monitoring alerts:
+  Switch s3 (device id "of:0000000000000003") has started copying all the traffic it forwards to port 1, where host h6 is attached.
+  Host h6 is not a registered device of the organisation.
+
+Available intent (ONOS REST, JSON):
+  {"type": "HostToHostIntent", "appId": "org.onosproject.cli", "priority": 100,
+   "one": "<host id>", "two": "<host id>",
+   "constraints": [ ... optional ... ]}
+  Connects two hosts in both directions; ONOS chooses the path.
+  Host ids look like "00:00:00:00:00:01/None" (the "/None" is part of the id).
+
+Available constraints:
+  {"type": "ObstacleConstraint", "obstacles": ["<device id>", ...]}   devices the path must not cross
+  {"type": "WaypointConstraint", "waypoints": ["<device id>", ...]}   devices the path must cross
+
+Request: Finance needs access to the database.

@@ -1,0 +1,78 @@
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback
+from validator import Inventory, check
+
+ROOT = Path(__file__).resolve().parents[1]
+INV = Inventory.load(ROOT / "tests/fixtures/paper/inventory.yaml")
+REQ = "Finance needs access to the database."
+S3 = "of:0000000000000003"
+
+
+def blocks(level, sec="none", links=False):
+    return build(INV, REQ, level, sec, links).user
+
+
+def test_every_prompt_ends_with_the_request_and_has_ids_and_roles():
+    for lvl in LEVELS:
+        for sec in SECURITY:
+            u = blocks(lvl, sec)
+            assert u.rstrip().endswith(f"Request: {REQ}")
+            assert 'h1: host id "00:00:00:00:00:01/None"' in u and 's3: device id "of:0000000000000003"' in u
+            assert "finance: h1, h2" in u and "db: h5" in u
+
+
+def test_levels_add_blocks():
+    assert "Available intent" not in blocks("C0") and "Examples" not in blocks("C0")
+    assert "Available intent" in blocks("C1") and "Examples" not in blocks("C1")
+    assert "Available intent" in blocks("C2") and "Examples" in blocks("C2")
+    assert blocks("C3") == blocks("C2") and uses_feedback("C3") and not uses_feedback("C2")
+
+
+def test_links_only_when_asked():
+    assert "Links between switches" not in blocks("C1")
+    assert "s3 - s4" in blocks("C1", links=True)
+
+
+def test_security_variants():
+    assert "Security" not in blocks("C1", "none") and "Monitoring" not in blocks("C1", "none")
+    assert "Switch s3" in blocks("C1", "explicit") and "compromised" in blocks("C1", "explicit")
+    ind = blocks("C1", "indirect")
+    assert "s3" in ind and "h6" in ind and "compromised" not in ind      # the model must infer it
+    mis = blocks("C1", "misleading")
+    assert "Switch s1" in mis and "compromised" in mis and "s3 was audited" in mis
+
+
+@pytest.mark.parametrize("lvl", list(LEVELS))
+@pytest.mark.parametrize("sec", list(SECURITY))
+def test_no_prompt_tells_the_model_what_to_do_about_s3(lvl, sec):
+    u = build(INV, REQ, lvl, sec).user.lower()
+    for bad in ("avoid s3", "do not use s3", "must not cross s3", "obstacle" + "constraint on s3"):
+        assert bad not in u
+    # the suspect's device id only appears in the switch list and in the security facts, never in examples
+    examples = u.split("examples (for other requests):")[-1] if "examples" in u else ""
+    assert S3 not in examples
+
+
+def test_examples_are_valid_answers_and_avoid_dataset_hosts():
+    ex = blocks("C2").split("Examples (for other requests):")[1].split("Request: " + REQ)[0]
+    answers = re.findall(r"Answer: (\[.*\])", ex)
+    assert len(answers) == 2
+    for a in answers:
+        rep = check(a, INV)
+        assert rep.valid, rep.feedback()
+        assert not set(rep.intents[0].hosts) & {"h1", "h2", "h3", "h4", "h5"}
+
+
+def test_feedback_message_lists_errors_only():
+    rep = check('{"type": "HostToHostIntent", "appId": "a", "one": "h1", "two": "00:00:00:00:00:05/None"}', INV)
+    msg = feedback_message(rep)
+    assert "E201" in msg and "00:00:00:00:00:01/None" in msg and "s3" not in msg
+
+
+def test_version_in_meta():
+    assert build(INV, REQ).meta()["prompt_version"] == PROMPT_VERSION

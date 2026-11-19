@@ -31,7 +31,8 @@ class Inventory:
         self.zones: dict = data.get("zones") or {}
         self.groups: dict = data.get("groups") or {}
         self.endpoints: dict = data.get("endpoints") or {}
-        self._links = [(l["a"], l["b"]) for l in (data.get("links") or [])]
+        self._links_full = list(data.get("links") or [])
+        self._links = [(l["a"], l["b"]) for l in self._links_full]
 
     @classmethod
     def load(cls, path: str | Path) -> "Inventory":
@@ -40,6 +41,16 @@ class Inventory:
     @property
     def suspect_switches(self) -> set[str]:
         return {s for z in self.zones.values() if z.get("trusted") is False for s in z.get("switches", [])}
+
+    @property
+    def attacker(self) -> str:
+        """The host on a suspect switch that has no role (in no group/endpoint): h6 in the paper topology."""
+        roles = {h for g in self.groups.values() for h in g.get("hosts", [])} | \
+                {e.get("host") for e in self.endpoints.values()}
+        cands = sorted(h for h, v in self.hosts.items() if v["switch"] in self.suspect_switches and h not in roles)
+        if not cands:
+            raise ValueError("no attacker host: need a host on the suspect switch that is in no group/endpoint")
+        return cands[0]
 
     def onos_host_id(self, host: str) -> str:
         return f"{self.hosts[host]['mac'].upper()}/None"
@@ -141,6 +152,17 @@ def _host_from_id(hid, inv: Inventory) -> str | None:
     return inv.host_of_mac.get(mac.strip().lower())
 
 
+def _id_hint(value, inv: Inventory) -> str:
+    """If the LLM used a host name or a bare MAC, say which ONOS host id it meant."""
+    v = str(value).strip()
+    if v in inv.hosts:
+        return f" (that is a name; the host id of {v} is '{inv.onos_host_id(v)}')"
+    h = inv.host_of_mac.get(v.split("/")[0].lower())
+    if h:
+        return f" (expected the full host id '{inv.onos_host_id(h)}')"
+    return ""
+
+
 def _switch_from_device(dev, inv: Inventory) -> str | None:
     return inv.switch_of_device.get(str(dev).strip().lower())
 
@@ -166,7 +188,8 @@ def _check_one(i: int, obj, inv: Inventory, issues: list[Issue]) -> IntentInfo |
                 continue
             h = _host_from_id(obj[f], inv)
             if h is None:
-                issues.append(Issue("error", "E201", f"{tag}: unknown host id '{obj[f]}' in '{f}'"))
+                issues.append(Issue("error", "E201", f"{tag}: unknown host id '{obj[f]}' in '{f}'"
+                                                     f"{_id_hint(obj[f], inv)}"))
             else:
                 info.hosts.append(h)
     else:  # PointToPointIntent: connect points {device, port}

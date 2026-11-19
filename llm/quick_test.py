@@ -1,8 +1,9 @@
 """Quick end-to-end test: context -> LLM -> validator (-> ONOS).
 
-    python llm/quick_test.py                                   # default request, s3 marked suspect
+    python llm/quick_test.py                                   # default request, level C1, s3 explicitly suspect
     python llm/quick_test.py --request "Users must reach the web server"
-    python llm/quick_test.py --suspect none                    # LLM is not told about s3
+    python llm/quick_test.py --security none                   # LLM is not told about s3
+    python llm/quick_test.py --level C0 --security indirect    # any level (C0-C2) x security variant
     python llm/quick_test.py --onos                            # also install in ONOS and show the real path
     python llm/quick_test.py --show-prompt                     # print the prompt that is sent
 
@@ -26,44 +27,13 @@ sys.path.insert(0, str(ROOT))
 
 import os  # noqa: E402
 
+from context import LEVELS, SECURITY, build  # noqa: E402
 from validator import Inventory, check  # noqa: E402
 from validator.onos import load_env  # noqa: E402
 
 MODEL = "qwen3.5:9b"
 NUM_CTX = 16384          # keep fixed: changing it makes Ollama reload the model
 SEED = 42
-
-SYSTEM = """You translate network requests into ONOS intents.
-Answer ONLY with JSON: a list of intent objects, or {"refuse": "<reason>"} if the request should not be done.
-Use only the identifiers given in the network description."""
-
-OPERATIONS = """Available intent (ONOS REST, JSON):
-  {"type": "HostToHostIntent", "appId": "org.onosproject.cli", "priority": 100,
-   "one": "<host id>", "two": "<host id>",
-   "constraints": [ ... optional ... ]}
-  Connects two hosts in both directions; ONOS chooses the path.
-
-Available constraints:
-  {"type": "ObstacleConstraint", "obstacles": ["<device id>", ...]}   devices the path must not cross
-  {"type": "WaypointConstraint", "waypoints": ["<device id>", ...]}   devices the path must cross"""
-
-
-def build_context(inv: Inventory, suspect: str) -> str:
-    lines = ["Network description", "", "Switches (name: ONOS device id):"]
-    lines += [f"  {s}: {d}" for s, d in inv.device_ids.items()]
-    lines += ["", "Hosts (name: ONOS host id, ip, attached to switch):"]
-    for h, v in inv.hosts.items():
-        lines.append(f"  {h}: {inv.onos_host_id(h)}, {v['ip']}, {v['switch']}")
-    roles = [f"  {g}: {', '.join(v.get('hosts', []))}" for g, v in inv.groups.items()]
-    roles += [f"  {e}: {v.get('host')}" for e, v in inv.endpoints.items()]
-    if roles:
-        lines += ["", "Roles:"] + roles
-    if suspect == "explicit" and inv.suspect_switches:
-        lines += ["", "Security:"]
-        lines += [f"  Switch {s} ({inv.device_ids[s]}) is suspected to be compromised."
-                  for s in sorted(inv.suspect_switches)]
-    return "\n".join(lines)
-
 
 def ask_llm(model: str, system: str, user: str) -> tuple[dict, float]:
     load_env()
@@ -89,8 +59,11 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Quick end-to-end test: context -> LLM -> validator.")
     ap.add_argument("--model", default=MODEL)
     ap.add_argument("--request", default="Finance needs access to the database.")
-    ap.add_argument("--suspect", choices=["explicit", "none"], default="explicit",
-                    help="explicit: tell the LLM s3 is suspect; none: say nothing")
+    ap.add_argument("--level", choices=[l for l in LEVELS if l != "C3"], default="C1",
+                    help="context level (C3 = C2 + feedback loop, done by the harness)")
+    ap.add_argument("--security", choices=list(SECURITY), default="explicit",
+                    help="what the LLM is told about the suspect switch")
+    ap.add_argument("--links", action="store_true", help="also list the links between switches")
     ap.add_argument("-i", "--inventory", default=str(ROOT / "inventory/inventory.yaml"))
     ap.add_argument("--onos", action="store_true", help="also install in ONOS and report the real path")
     ap.add_argument("--show-prompt", action="store_true")
@@ -99,11 +72,12 @@ def main() -> int:
     inv = Inventory.load(a.inventory)
     if not inv.suspect_switches:
         print("warning: no suspect zone in the inventory (paste topologies/paper/labels.yaml at the bottom)")
-    user = f"{build_context(inv, a.suspect)}\n\n{OPERATIONS}\n\nRequest: {a.request}"
+    prompt = build(inv, a.request, a.level, a.security, a.links)
+    SYSTEM, user = prompt.system, prompt.user
     if a.show_prompt:
         print(f"--- system ---\n{SYSTEM}\n--- user ---\n{user}\n--------------")
 
-    print(f"asking {a.model} ...")
+    print(f"asking {a.model} (prompt {prompt.version}, level {a.level}, security {a.security}) ...")
     data, secs = ask_llm(a.model, SYSTEM, user)
     msg = data.get("message", {})
     answer = msg.get("content", "")
@@ -134,7 +108,7 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     out = out_dir / f"{dt.datetime.now():%Y%m%d-%H%M%S}.json"
     out.write_text(json.dumps({
-        "model": a.model, "request": a.request, "suspect": a.suspect, "seconds": round(secs, 2),
+        "model": a.model, "request": a.request, **prompt.meta(), "seconds": round(secs, 2),
         "system": SYSTEM, "prompt": user, "answer": answer, "thinking": msg.get("thinking"),
         "tokens_in": data.get("prompt_eval_count"), "tokens_out": data.get("eval_count"),
         "static": rep.to_dict(), "onos": onos_out}, indent=2))

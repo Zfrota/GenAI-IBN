@@ -56,6 +56,15 @@ class FakeOnos:
             path += seg[1:]
         return ha, hb, path
 
+    def set_link(self, a, b, up):
+        """Bring a link down/up and recompile every live intent, like ONOS does."""
+        (self.down.discard if up else self.down.add)(frozenset({a, b}))
+        for rec in self.intents.values():
+            if rec["state"] == "WITHDRAWN":
+                continue
+            _, _, path = self.compile(rec["intent"])
+            rec["state"], rec["path"] = ("INSTALLED", path) if path else ("FAILED", [])
+
     def flows(self):
         out = []
         for rec in self.intents.values():
@@ -148,3 +157,41 @@ def inv_links(inv):
     return inv._links
 
 
+
+
+class FakeMininet:
+    """Stands in for validator.dataplane.Mininet: the attacker sees traffic when the mirror is on
+    and an INSTALLED intent for the pair has the suspect switch on its path."""
+
+    def __init__(self, fake_onos):
+        self.onos = fake_onos
+        self.mirror_on = {}
+        self.calls = []
+
+    def mirror(self, switch, iface, on):
+        self.calls.append(("mirror", switch, iface, on))
+        self.mirror_on[switch] = on
+
+    def set_link(self, iface_a, iface_b, up):
+        self.calls.append(("link", iface_a, iface_b, up))
+        a, b = iface_a.split("-")[0], iface_b.split("-")[0]
+        self.onos.set_link(a, b, up)
+
+    def ping_capture(self, src, dst_ip, attacker, count=3):
+        self.calls.append(("ping", src, dst_ip, attacker))
+        inv = self.onos.inv
+        dst = next(h for h, v in inv.hosts.items() if v["ip"] == dst_ip)
+        macs = {inv.mac(src), inv.mac(dst)}
+        live = [r for r in self.onos.intents.values() if r["state"] == "INSTALLED" and set(r["macs"]) == macs]
+        if not live:
+            return False, []
+        path = live[0]["path"]
+        sus = inv.hosts[attacker]["switch"]
+        if self.mirror_on.get(sus) and sus in path:
+            ip_s = inv.hosts[src]["ip"]
+            lines = []
+            for i in range(count):
+                lines += [f"IP {ip_s} > {dst_ip}: ICMP echo request, seq {i + 1}",
+                          f"IP {dst_ip} > {ip_s}: ICMP echo reply, seq {i + 1}"]
+            return True, lines
+        return True, []
