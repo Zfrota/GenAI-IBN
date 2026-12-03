@@ -52,7 +52,7 @@ API_PASS="${ONOS_API_PASS:-rocks}"
 
 NAME="${ONOS_NAME:-onos-lab}"        # private container, never touches the benchmark's 'onos'
 OF_PORT="${OF_PORT:-6700}"           # OpenFlow port the switches connect to
-REST_PORT="${REST_PORT:-8182}"       # GUI + REST
+REST_PORT="${REST_PORT:-$(envget ONOS_LAB_PORT)}"; REST_PORT="${REST_PORT:-8182}"       # GUI + REST
 CLI_PORT="${CLI_PORT:-8102}"         # Karaf CLI
 APPS="${ONOS_APPS:-drivers,openflow,proxyarp,lldpprovider,hostprovider,gui2}"   # NO fwd, so intents are what make traffic flow
 MN_TOPO="${MN_TOPO:-tree,depth=2,fanout=2}"
