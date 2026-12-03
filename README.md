@@ -39,10 +39,10 @@ GenAI-IBN/
 
 - **Benchmark VM** (runs everything below): Ubuntu 22.04, Python 3.10, `sshpass`, and
   `pip install -r requirements.txt`
-- **Controller VM**: Docker; ONOS 3.0.0 (`onosproject/onos`) is started by `intent_lab.sh`, without the `fwd` app
+- **Controller VM**: Docker; ONOS 3.0.0 (`onosproject/onos@sha256:…`, the `latest` tag on Docker Hub) is started by `intent_lab.sh`, without the `fwd` app
 - **Mininet VM**: Mininet 2.3.0, Open vSwitch 2.17.9 (OpenFlow 1.3), `tmux`
 - **LLM server**: Ollama 0.34.0 with `llama3.1:8b`, `gemma3:12b`, `qwen3.5:9b` (all Q4_K_M)
-- A settings file `~/Omega/.env` (or `.env` in this folder), **never committed**, with:
+- A settings file **`~/Omega/.env`** (copy `.env.example` there and fill it in), **never committed**, with:
   `CONTROLLER_IP`, `CONTROLLER_USER`, `CONTROLLER_PASS` (or `CONTROLLER_KEY`),
   `MININET_VM_IP`, `MININET_VM_USER`, `MININET_VM_PASSWORD`, `MININET_SUDO_PASSWORD`, `SUDO_PASSWORD`,
   `ONOS_API_USER`, `ONOS_API_PASS`, `ONOS_LAB_PORT`, `LLM_URL`, `LLM_USER`, `LLM_PASS`,

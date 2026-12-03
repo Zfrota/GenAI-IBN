@@ -97,7 +97,7 @@ clean_mininet() {
 
 start_onos() {
   say "Starting fresh ONOS '$NAME' (OpenFlow $OF_PORT, GUI/REST $REST_PORT, CLI $CLI_PORT)"
-  ctrl "docker run -d --name '$NAME' -p $REST_PORT:8181 -p $CLI_PORT:8101 -p $OF_PORT:6653 -e ONOS_APPS='$APPS' onosproject/onos" \
+  ctrl "docker run -d --name '$NAME' -p $REST_PORT:8181 -p $CLI_PORT:8101 -p $OF_PORT:6653 -e ONOS_APPS='$APPS' onosproject/onos@sha256:c3d8941030a6bc8a375a49270dc3179cf1f62840b5f037c2d5e09d6dfbe55937" \
     || die "docker run failed (port already used?  ctrl: docker ps -a)"
   printf "Waiting for ONOS REST"
   for i in $(seq 1 60); do
