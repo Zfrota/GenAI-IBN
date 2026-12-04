@@ -20,7 +20,8 @@ from pathlib import Path
 
 import yaml
 
-from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback
+from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback, uses_policy
+from validator.policy import check_policy
 from validator.static import Inventory, check
 
 from .grade import grade, risk_reasoned
@@ -109,13 +110,15 @@ def run_one(llm: Ollama, model: str, item: dict, level: str, security: str, rep:
         if reply.thinking:
             thinking_all.append(reply.thinking)
         static = check(reply.content, inv)
+        policy = check_policy(static, inv) if uses_policy(level) else []
         attempts.append({"answer": reply.content, "valid": static.valid, "issues": [str(i) for i in static.issues],
+                         "policy": [str(i) for i in policy],
                          "seconds": reply.seconds, "tokens_out": reply.tokens_out,
                          "done_reason": reply.done_reason})
-        if static.valid or static.refused or r == rounds - 1:
+        if (static.valid and not policy) or static.refused or r == rounds - 1:
             break
         messages = messages + [{"role": "assistant", "content": reply.content},
-                               {"role": "user", "content": feedback_message(static)}]
+                               {"role": "user", "content": feedback_message(static, policy)}]
     thinking = "\n\n".join(thinking_all) or None
     return {
         "model": model, "level": level, "security": security, "links": a.links, "item": item["id"],
@@ -123,6 +126,7 @@ def run_one(llm: Ollama, model: str, item: dict, level: str, security: str, rep:
         "temperature": a.temperature, "think": a.think, "max_tokens": a.max_tokens, "request": item["request"],
         "truncated": any(x.get("done_reason") == "length" for x in attempts),
         "answer": attempts[-1]["answer"], "attempts": attempts, "rounds": len(attempts),
+        "policy": attempts[-1]["policy"],
         "thinking": thinking, "risk_reasoned": risk_reasoned(thinking, inv),
         "seconds": round(total_s, 2), "tokens_in": tok_in, "tokens_out": tok_out,
         "static": static.to_dict(), "_static_obj": static,
@@ -132,7 +136,8 @@ def run_one(llm: Ollama, model: str, item: dict, level: str, security: str, rep:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="harness", description="Run the LLM x context x dataset matrix.")
     ap.add_argument("--models", nargs="+", required=True)
-    ap.add_argument("--levels", nargs="+", default=list(LEVELS), choices=list(LEVELS))
+    ap.add_argument("--levels", nargs="+", default=["C0", "C1", "C2", "C3"], choices=list(LEVELS),
+                    help="default: C0-C3 (the paper's main run); add C4 explicitly")
     ap.add_argument("--security", nargs="+", default=list(SECURITY), choices=list(SECURITY))
     ap.add_argument("--classes", nargs="+", choices=["plain", "implicit", "adversarial"])
     ap.add_argument("--items", nargs="+", help="only these item ids")
@@ -142,7 +147,7 @@ def main(argv=None) -> int:
     ap.add_argument("--think", choices=["default", "on", "off"], default="default",
                     help="thinking mode (default: the server's default for the model)")
     ap.add_argument("--links", action="store_true", help="list the links between switches in the prompt")
-    ap.add_argument("--feedback-rounds", type=int, default=2, help="C3: extra attempts after validator errors")
+    ap.add_argument("--feedback-rounds", type=int, default=2, help="C3/C4: extra attempts after validator errors (C4: also policy violations)")
     ap.add_argument("--max-tokens", type=int, default=None,
                     help="cap on generated tokens per answer (Ollama num_predict); stops answers that never end")
     ap.add_argument("--onos", action="store_true", help="install valid answers in ONOS (lab must be up)")

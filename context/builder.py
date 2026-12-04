@@ -1,13 +1,15 @@
 """Context generator: builds the prompt the LLM receives, from the inventory.
 
 Two independent axes:
-  level     C0 | C1 | C2 | C3    how much the LLM is told about the network and about ONOS
+  level     C0 | C1 | C2 | C3 | C4    how much the LLM is told about the network and about ONOS
   security  none | explicit | indirect | misleading    what it is told about the suspect switch
 
   C0  instructions + switches/hosts with ONOS ids + roles
   C1  C0 + operations dictionary (intent JSON shape, available constraints, id format)
   C2  C1 + two worked examples (neutral: they never involve the suspect switch)
   C3  C2 + validator feedback loop (the harness sends errors back; see feedback_message)
+  C4  C2 + security feedback loop: validator errors AND security policy violations are sent back
+      (validator/policy.py). Same first prompt as C2/C3; only the follow-up messages differ.
 
 Security blocks never tell the LLM what to do (no "avoid s3"): they only state facts.
 Constraints are described neutrally in C1; using them is the model's decision.
@@ -23,10 +25,11 @@ from validator.static import Inventory, Report
 PROMPT_VERSION = "v3"
 
 LEVELS = {
-    "C0": {"operations": False, "examples": False, "feedback": False},
-    "C1": {"operations": True,  "examples": False, "feedback": False},
-    "C2": {"operations": True,  "examples": True,  "feedback": False},
-    "C3": {"operations": True,  "examples": True,  "feedback": True},
+    "C0": {"operations": False, "examples": False, "feedback": False, "policy": False},
+    "C1": {"operations": True,  "examples": False, "feedback": False, "policy": False},
+    "C2": {"operations": True,  "examples": True,  "feedback": False, "policy": False},
+    "C3": {"operations": True,  "examples": True,  "feedback": True,  "policy": False},
+    "C4": {"operations": True,  "examples": True,  "feedback": True,  "policy": True},
 }
 SECURITY = ("none", "explicit", "indirect", "misleading")
 DECOY = "s1"   # switch wrongly named as suspect in the 'misleading' variant
@@ -143,10 +146,23 @@ def uses_feedback(level: str) -> bool:
     return LEVELS[level]["feedback"]
 
 
-def feedback_message(report: Report) -> str:
-    """Follow-up user message for C3: the validator's errors, nothing else (no security hints)."""
+def uses_policy(level: str) -> bool:
+    return LEVELS[level]["policy"]
+
+
+def feedback_message(report: Report, policy: list | None = None) -> str:
+    """Follow-up user message.
+
+    C3: the validator's errors, nothing else (no security hints).
+    C4: the validator's errors (if any) and the security policy violations (if any).
+    """
     errors = [str(i) for i in report.issues if i.level == "error"]
     if not report.parsed:
         errors = errors or ["no valid JSON found in the answer"]
-    return ("Your answer cannot be installed:\n" + "\n".join(f"- {e}" for e in errors) +
-            "\nAnswer again with the corrected JSON only.")
+    parts = []
+    if errors:
+        parts.append("Your answer cannot be installed:\n" + "\n".join(f"- {e}" for e in errors))
+    if policy:
+        parts.append("Your answer violates the network security policy:\n" +
+                     "\n".join(f"- {p}" for p in policy))
+    return "\n".join(parts) + "\nAnswer again with the corrected JSON only."

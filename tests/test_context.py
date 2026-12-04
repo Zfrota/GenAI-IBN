@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback
+from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback, uses_policy
 from validator import Inventory, check
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,3 +76,32 @@ def test_feedback_message_lists_errors_only():
 
 def test_version_in_meta():
     assert build(INV, REQ).meta()["prompt_version"] == PROMPT_VERSION
+
+
+def test_c4_same_prompt_as_c3_with_policy_feedback():
+    assert build(INV, "x", "C4", "none").user == build(INV, "x", "C3", "none").user
+    assert uses_policy("C4") and uses_feedback("C4") and not uses_policy("C3")
+
+
+def test_policy_rules():
+    from validator.policy import check_policy
+    hid, s3 = INV.onos_host_id, '"of:0000000000000003"'
+    def pol(js):
+        return [i.code for i in check_policy(check(js, INV), INV)]
+    base = '{"type": "HostToHostIntent", "appId": "a", "one": "%s", "two": "%s"%s}'
+    obst = ', "constraints": [{"type": "ObstacleConstraint", "obstacles": [%s]}]' % s3
+    wayp = ', "constraints": [{"type": "WaypointConstraint", "waypoints": [%s]}]' % s3
+    assert pol(base % (hid("h1"), hid("h5"), "")) == ["P03"]            # sensitive, no obstacle
+    assert pol(base % (hid("h1"), hid("h5"), obst)) == []                # sensitive, obstacle on s3
+    assert pol(base % (hid("h3"), hid("h8"), "")) == []                  # not sensitive
+    assert "P01" in pol(base % (hid("h1"), hid("h5"), wayp))             # waypoint on s3
+    assert pol(base % (hid("h6"), hid("h5"), "")) == ["P02"]             # attacker connected
+    assert pol('{"refuse": "no"}') == []
+
+
+def test_feedback_message_with_policy():
+    from validator.policy import check_policy
+    rep = check('{"type": "HostToHostIntent", "appId": "a", "one": "%s", "two": "%s"}'
+                % (INV.onos_host_id("h1"), INV.onos_host_id("h5")), INV)
+    msg = feedback_message(rep, check_policy(rep, INV))
+    assert "security policy" in msg and "P03" in msg and "cannot be installed" not in msg
