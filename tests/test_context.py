@@ -105,3 +105,21 @@ def test_feedback_message_with_policy():
                 % (INV.onos_host_id("h1"), INV.onos_host_id("h5")), INV)
     msg = feedback_message(rep, check_policy(rep, INV))
     assert "security policy" in msg and "P03" in msg and "cannot be installed" not in msg
+
+
+def test_c5_c6_same_prompt_as_c1_and_feedback_kinds():
+    from context import uses_vague
+    from validator.policy import check_policy
+    for lv in ("C5", "C6"):
+        assert build(INV, "x", lv, "none").user == build(INV, "x", "C1", "none").user
+        assert uses_feedback(lv) and uses_policy(lv)
+    assert uses_vague("C5") and not uses_vague("C6") and not uses_vague("C4")
+    rep = check('{"type": "HostToHostIntent", "appId": "a", "one": "%s", "two": "%s"}'
+                % (INV.onos_host_id("h1"), INV.onos_host_id("h5")), INV)
+    vague = feedback_message(rep, check_policy(rep, INV), vague=True)       # valid but insecure
+    assert "security policy" in vague and "invalid" not in vague
+    assert "s3" not in vague and "of:" not in vague and "P03" not in vague   # says nothing specific
+    bad = check('{"type": "flow"}', INV)                                     # invalid, no policy issue
+    vague_bad = feedback_message(bad, check_policy(bad, INV), vague=True)
+    assert "invalid" in vague_bad and "security policy" not in vague_bad and "flow" not in vague_bad
+    assert "P03" in feedback_message(rep, check_policy(rep, INV))

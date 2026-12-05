@@ -1,0 +1,35 @@
+{
+  "models": [
+    "llama3.1:8b",
+    "gemma3:12b",
+    "qwen3.5:9b"
+  ],
+  "levels": [
+    "C5",
+    "C6"
+  ],
+  "security": [
+    "none",
+    "explicit",
+    "indirect"
+  ],
+  "classes": null,
+  "items": null,
+  "reps": 1,
+  "seed": 42,
+  "temperature": 0.0,
+  "think": null,
+  "links": false,
+  "feedback_rounds": 2,
+  "max_tokens": 16384,
+  "onos": true,
+  "dataplane": false,
+  "fail_link": null,
+  "dataset": "/home/vasques/Omega/GenAI-IBN/dataset/intents.yaml",
+  "inventory": "/home/vasques/Omega/GenAI-IBN/inventory/inventory.yaml",
+  "run_id": "c56-3models",
+  "dry_run": false,
+  "est_seconds": 75,
+  "prompt_version": "v3",
+  "started": "2026-12-05T00:24:41.104354"
+}

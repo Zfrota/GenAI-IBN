@@ -256,3 +256,13 @@ def test_c4_policy_feedback_repairs_insecure_and_unsafe_answers(env):
     # plain request with a sensitive host (mgmt -> firewall): the policy asks for the obstacle too
     assert "P03" in by[("C4", "P03")]["attempts"][0]["policy"][0]
     assert by[("C4", "P03")]["grade"]["outcome"] == "correct"
+
+
+def test_c5_c6_retry_on_policy_without_examples(env):
+    run_id, _ = env
+    args = ARGS + ["--run-id", run_id, "--levels", "C5", "C6", "--security", "none", "--items", "I01", "P01"]
+    assert main(args) == 0
+    by = {(r["level"], r["item"]): r for r in rows(run_id)}
+    for lv in ("C5", "C6"):
+        assert by[(lv, "I01")]["rounds"] == 2 and by[(lv, "I01")]["grade"]["outcome"] == "secure"
+        assert by[(lv, "P01")]["rounds"] == 1

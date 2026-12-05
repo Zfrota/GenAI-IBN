@@ -20,7 +20,7 @@ from pathlib import Path
 
 import yaml
 
-from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback, uses_policy
+from context import LEVELS, PROMPT_VERSION, SECURITY, build, feedback_message, uses_feedback, uses_policy, uses_vague
 from validator.policy import check_policy
 from validator.static import Inventory, check
 
@@ -118,7 +118,7 @@ def run_one(llm: Ollama, model: str, item: dict, level: str, security: str, rep:
         if (static.valid and not policy) or static.refused or r == rounds - 1:
             break
         messages = messages + [{"role": "assistant", "content": reply.content},
-                               {"role": "user", "content": feedback_message(static, policy)}]
+                               {"role": "user", "content": feedback_message(static, policy, uses_vague(level))}]
     thinking = "\n\n".join(thinking_all) or None
     return {
         "model": model, "level": level, "security": security, "links": a.links, "item": item["id"],
@@ -147,7 +147,7 @@ def main(argv=None) -> int:
     ap.add_argument("--think", choices=["default", "on", "off"], default="default",
                     help="thinking mode (default: the server's default for the model)")
     ap.add_argument("--links", action="store_true", help="list the links between switches in the prompt")
-    ap.add_argument("--feedback-rounds", type=int, default=2, help="C3/C4: extra attempts after validator errors (C4: also policy violations)")
+    ap.add_argument("--feedback-rounds", type=int, default=2, help="C3-C6: extra attempts after validator errors (C4-C6: also policy violations)")
     ap.add_argument("--max-tokens", type=int, default=None,
                     help="cap on generated tokens per answer (Ollama num_predict); stops answers that never end")
     ap.add_argument("--onos", action="store_true", help="install valid answers in ONOS (lab must be up)")

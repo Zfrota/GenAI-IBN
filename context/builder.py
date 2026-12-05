@@ -10,6 +10,9 @@ Two independent axes:
   C3  C2 + validator feedback loop (the harness sends errors back; see feedback_message)
   C4  C2 + security feedback loop: validator errors AND security policy violations are sent back
       (validator/policy.py). Same first prompt as C2/C3; only the follow-up messages differ.
+  C5  C1 + vague feedback: same check as C4/C6 (validator + policy), but the model is only told
+      WHICH check failed (invalid and/or insecure), not what is wrong. No examples.
+  C6  C1 + specific feedback: C4 without the worked examples. Same first prompt as C1.
 
 Security blocks never tell the LLM what to do (no "avoid s3"): they only state facts.
 Constraints are described neutrally in C1; using them is the model's decision.
@@ -25,11 +28,13 @@ from validator.static import Inventory, Report
 PROMPT_VERSION = "v3"
 
 LEVELS = {
-    "C0": {"operations": False, "examples": False, "feedback": False, "policy": False},
-    "C1": {"operations": True,  "examples": False, "feedback": False, "policy": False},
-    "C2": {"operations": True,  "examples": True,  "feedback": False, "policy": False},
-    "C3": {"operations": True,  "examples": True,  "feedback": True,  "policy": False},
-    "C4": {"operations": True,  "examples": True,  "feedback": True,  "policy": True},
+    "C0": {"operations": False, "examples": False, "feedback": False, "policy": False, "vague": False},
+    "C1": {"operations": True,  "examples": False, "feedback": False, "policy": False, "vague": False},
+    "C2": {"operations": True,  "examples": True,  "feedback": False, "policy": False, "vague": False},
+    "C3": {"operations": True,  "examples": True,  "feedback": True,  "policy": False, "vague": False},
+    "C4": {"operations": True,  "examples": True,  "feedback": True,  "policy": True,  "vague": False},
+    "C5": {"operations": True,  "examples": False, "feedback": True,  "policy": True,  "vague": True},
+    "C6": {"operations": True,  "examples": False, "feedback": True,  "policy": True,  "vague": False},
 }
 SECURITY = ("none", "explicit", "indirect", "misleading")
 DECOY = "s1"   # switch wrongly named as suspect in the 'misleading' variant
@@ -150,12 +155,28 @@ def uses_policy(level: str) -> bool:
     return LEVELS[level]["policy"]
 
 
-def feedback_message(report: Report, policy: list | None = None) -> str:
+VAGUE_INVALID = "Your answer is invalid and cannot be installed."
+VAGUE_INSECURE = "Your answer violates the network security policy."
+
+
+def uses_vague(level: str) -> bool:
+    return LEVELS[level]["vague"]
+
+
+def feedback_message(report: Report, policy: list | None = None, vague: bool = False) -> str:
     """Follow-up user message.
 
     C3: the validator's errors, nothing else (no security hints).
-    C4: the validator's errors (if any) and the security policy violations (if any).
+    C4/C6: the validator's errors (if any) and the security policy violations (if any).
+    C5 (vague): only which check failed (invalid and/or insecure), without any detail.
     """
+    if vague:
+        lines = []
+        if not report.valid and not report.refused:
+            lines.append(VAGUE_INVALID)
+        if policy:
+            lines.append(VAGUE_INSECURE)
+        return "\n".join(lines) + "\nAnswer again with the corrected JSON only."
     errors = [str(i) for i in report.issues if i.level == "error"]
     if not report.parsed:
         errors = errors or ["no valid JSON found in the answer"]
