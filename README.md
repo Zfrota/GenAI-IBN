@@ -78,11 +78,15 @@ python -m harness --models llama3.1:8b gemma3:12b qwen3.5:9b --onos --max-tokens
 All context levels (C0-C3) and security variants by default; temperature 0, seed 42.
 Running the same command again resumes (finished answers are skipped).
 
+### Additional runs (not part of the paper's 1080 answers)
+- `results/runs/c4-3models`: level C4, C2 + security feedback (validator errors and policy violations P01–P03).
+- `results/runs/c56-3models`: levels C5 (vague feedback) and C6 (specific feedback), both without examples.
+- `topologies/paper/topo_detour.py`: the paper topology plus a detour switch s7, used for the manual link-failure test.
+
 ### 4. Tables and figures of Section V
 
 ```bash
-python -m analysis.section5 results/runs/main-3models   # tables (.md/.tex/.csv) in results/runs/main-3models/section5/
-python -m analysis.figures  results/runs/main-3models   # fig-security.pdf, fig-levels.pdf
+python -m analysis.paper_tables results/runs/main-3models   # the counts in the paper's Tables V–IX and Fig. 3
 ```
 
 Step 4 works **without the lab**: the raw answers of the paper are in

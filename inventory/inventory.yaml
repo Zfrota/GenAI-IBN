@@ -1,4 +1,4 @@
-# Generated from ONOS (11.0.0.10). Topology part: re-generate, don't edit.
+# Generated from ONOS. Topology part: re-generate, don't edit.
 # 'links' is the baseline topology (what the network should look like).
 
 switches: [s1, s2, s3, s4, s5, s6]

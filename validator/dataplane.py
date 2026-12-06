@@ -8,7 +8,7 @@ Automates the rest of Lab Test 01 over SSH to the Mininet VM:
   5. clean up: purge intents, remove the mirror, bring the link up
 
 Settings from ~/Omega/.env:
-  MININET_VM_IP (default 11.0.0.12), MININET_VM_USER (optional),
+  MININET_VM_IP (required), MININET_VM_USER (optional),
   MININET_VM_PASSWORD (ssh, optional if a key works), MININET_SUDO_PASSWORD (sudo on the Mininet VM).
 The sudo password is sent on stdin, never on the command line.
 """
@@ -38,7 +38,7 @@ class Mininet:
     @classmethod
     def from_env(cls) -> "Mininet":
         load_env()
-        ip = os.environ.get("MININET_VM_IP") or "11.0.0.12"
+        ip = os.environ["MININET_VM_IP"]
         user = os.environ.get("MININET_VM_USER") or ""
         ssh_pw = os.environ.get("MININET_VM_PASSWORD") or ""
         sudo_pw = os.environ.get("MININET_SUDO_PASSWORD") or ssh_pw

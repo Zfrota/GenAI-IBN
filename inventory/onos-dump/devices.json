@@ -14,9 +14,9 @@
       "lastUpdate": "1794484854344",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35790",
+        "channelId": "192.0.2.12:35790",
         "datapathDescription": "s3",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     },
@@ -34,9 +34,9 @@
       "lastUpdate": "1794484854347",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35774",
+        "channelId": "192.0.2.12:35774",
         "datapathDescription": "s4",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     },
@@ -54,9 +54,9 @@
       "lastUpdate": "1794484854348",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35770",
+        "channelId": "192.0.2.12:35770",
         "datapathDescription": "s1",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     },
@@ -74,9 +74,9 @@
       "lastUpdate": "1794484854344",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35808",
+        "channelId": "192.0.2.12:35808",
         "datapathDescription": "s2",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     },
@@ -94,9 +94,9 @@
       "lastUpdate": "1794484854348",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35800",
+        "channelId": "192.0.2.12:35800",
         "datapathDescription": "s5",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     },
@@ -114,9 +114,9 @@
       "lastUpdate": "1794484854345",
       "humanReadableLastUpdate": "connected 44m34s ago",
       "annotations": {
-        "channelId": "11.0.0.12:35778",
+        "channelId": "192.0.2.12:35778",
         "datapathDescription": "s6",
-        "managementAddress": "11.0.0.12",
+        "managementAddress": "192.0.2.12",
         "protocol": "OF_13"
       }
     }

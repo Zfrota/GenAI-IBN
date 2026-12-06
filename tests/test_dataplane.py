@@ -76,7 +76,7 @@ def test_real_mininet_keeps_password_off_the_command_line(monkeypatch):
         class P: returncode, stdout, stderr = 0, "MARK\n", ""
         return P()
     monkeypatch.setattr("subprocess.run", fake_run)
-    Mininet("11.0.0.12", ssh_password="sshpw", sudo_password="s3cret").mirror("s3", "s3-eth1", True)
+    Mininet("192.0.2.12", ssh_password="sshpw", sudo_password="s3cret").mirror("s3", "s3-eth1", True)
     assert not any("s3cret" in c for c in seen["cmd"]) and not any("sshpw" in c for c in seen["cmd"])
     assert seen["input"].startswith("s3cret\n{")
     assert seen["cmd"][:2] == ["sshpass", "-e"] and seen["cmd"][-1] == "sudo -S -p '' bash -s"
