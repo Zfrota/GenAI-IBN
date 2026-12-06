@@ -22,7 +22,7 @@ GenAI-IBN/
 ├── context/               prompt builder: network description, context levels C0-C3, security variants
 ├── dataset/intents.yaml   30 requests (10 plain, 10 implicit, 10 adversarial) with the expected host pairs
 ├── harness/               runs the model x level x security x request matrix, grades and aggregates
-├── analysis/              tables and figures of Section V of the paper
+├── analysis/              tables of Section V of the paper (paper_tables.py)
 ├── validator/             checks an answer: static (JSON, ids) and live (installed in ONOS, real path)
 ├── intents/manual/        reference answers of the manual lab test: insecure.json, secure.json
 ├── results/runs/          raw answers of each run (results.jsonl) and their summaries
@@ -74,14 +74,16 @@ Without the lab, the inventory can be regenerated from the frozen snapshot:
 ```bash
 python -m harness --models llama3.1:8b gemma3:12b qwen3.5:9b --onos --max-tokens 16384 --run-id main-3models
 ```
+Models used (Ollama 0.34.0, all Q4_K_M; ID = first 12 characters of the digest, as shown by `ollama list`):
+
+| Model | ID |
+|---|---|
+| `llama3.1:8b` | `46e0c10c039e` |
+| `gemma3:12b`  | `f4031aab637d` |
+| `qwen3.5:9b`  | `56671c2ab938` |
 
 All context levels (C0-C3) and security variants by default; temperature 0, seed 42.
 Running the same command again resumes (finished answers are skipped).
-
-### Additional runs (not part of the paper's 1080 answers)
-- `results/runs/c4-3models`: level C4, C2 + security feedback (validator errors and policy violations P01–P03).
-- `results/runs/c56-3models`: levels C5 (vague feedback) and C6 (specific feedback), both without examples.
-- `topologies/paper/topo_detour.py`: the paper topology plus a detour switch s7, used for the manual link-failure test.
 
 ### 4. Tables and figures of Section V
 
@@ -97,6 +99,16 @@ Step 4 works **without the lab**: the raw answers of the paper are in
 
 ```bash
 tools/intent_lab.sh down
+```
+
+### Additional runs (not part of the paper's 1080 answers)
+- `results/runs/c4-3models`: level C4, C2 + security feedback (validator errors and policy violations P01–P03).
+- `results/runs/c56-3models`: levels C5 (vague feedback) and C6 (specific feedback), both without examples.
+- `topologies/paper/topo_detour.py`: the paper topology plus a detour switch s7, used for the manual link-failure test.
+
+```bash
+python -m harness --models llama3.1:8b gemma3:12b qwen3.5:9b --levels C4 --security none explicit indirect --onos --max-tokens 16384 --run-id c4-3models
+python -m harness --models llama3.1:8b gemma3:12b qwen3.5:9b --levels C5 C6 --security none explicit indirect --onos --max-tokens 16384 --run-id c56-3models
 ```
 
 ### Tests
